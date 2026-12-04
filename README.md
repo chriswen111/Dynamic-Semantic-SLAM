@@ -4,6 +4,27 @@ An ORB-SLAM3-based RGB-D SLAM project with dense point cloud reconstruction, ext
 
 > This guide is based on the current source code. Compilation and execution have not yet been verified in a fresh Linux environment. 
 
+## Dataset Availability
+
+The annotated vineyard image dataset is included in this repository:
+
+- [Browse the dataset](https://github.com/chriswen111/Dynamic-Semantic-SLAM/tree/main/src/orbslam3_dense_ros_rgbd/ORBSLAM3_Dense-main/datasets/labeled/images).
+- Repository-relative path: `src/orbslam3_dense_ros_rgbd/ORBSLAM3_Dense-main/datasets/labeled/images`.
+- Contents: **2,592 PNG images and 2,592 matching Labelme JSON annotation files**. Each image and its annotation share the same filename stem.
+
+```text
+src/orbslam3_dense_ros_rgbd/ORBSLAM3_Dense-main/datasets/labeled/images/
+├── color_image_000001.png
+├── color_image_000001.json
+├── color_image_000002.png
+├── color_image_000002.json
+└── ...
+```
+
+Clone the repository using the commands in Section 2 to obtain the complete dataset. After setting `SLAM_DIR`, the local dataset directory is `$SLAM_DIR/datasets/labeled/images`.
+
+These files provide RGB images and annotations for semantic perception. They are not, by themselves, a complete TUM-format RGB-D sequence: running the offline SLAM pipeline also requires corresponding depth images, timestamp files, and camera calibration as described in Section 4. Labelme JSON annotations must be converted to the mask format described in Section 5 before they can be supplied to the current semantic SLAM input interface. The JSON files include both polygon and mask shape representations; use the original labels and handle the stored shape types when converting annotations.
+
 ## 1. Dependencies
 
 The project targets Linux. Its ROS interface uses ROS 1 and catkin. The workspace path in the source references ROS Noetic; this does not establish compatibility with every dependency version.
@@ -31,7 +52,7 @@ The following commands use `SLAM_DIR` in the same terminal session. Set it again
 
 ## 3. Build the Offline Dataset Runner
 
-After installing the dependencies and handling the Orbbec section above, build without catkin:
+After installing the dependencies, build without catkin:
 
 ```bash
 cd "$SLAM_DIR"
@@ -109,7 +130,7 @@ Check the `[SemanticDebug]` messages and the final `used` count to confirm that 
 
 ## 6. Use ROS 1 RGB-D Input
 
-Complete the catkin setup described in Section 3. Place the main project in a valid workspace as the `orbslam3_dense` package, build it, and source that workspace's `devel/setup.bash`. Confirm that `rospack find orbslam3_dense` locates the main project.
+For ROS mode, place the main project in a valid catkin workspace as the `orbslam3_dense` package, build it, and source that workspace's `devel/setup.bash`. Confirm that `rospack find orbslam3_dense` locates the main project.
 
 Start the ROS master and your camera driver or rosbag data source. Ensure that depth images are aligned with RGB images and that the camera configuration matches the input. Then run:
 
@@ -134,10 +155,10 @@ To connect an external semantic node, set `enable_semantic_mask:=true` and `sema
 - **Missing `ORBvoc.txt`:** Check the extraction location and vocabulary argument.
 - **No images processed in ROS:** Check topics, timestamps, synchronization tolerance, and whether masks are being published when semantic input is enabled.
 - **`Semantic mask must be 16-bit single channel`:** Supply a 16-bit, single-channel mask and preserve the original label encoding.
-- **CMake or linker errors:** Check dependency paths and the Orbbec SDK section.
+- **CMake or linker errors:** Check dependency paths and any SDK configuration required by your camera.
 - **Incorrect point cloud scale:** Check camera calibration, depth scale, and dense reconstruction settings.
 
-Datasets and locally generated `build/` and `devel/` directories are excluded from the repository. Continue to exclude downloaded data and large generated files from future commits.
+The shared vineyard images and JSON annotations in `datasets/labeled/images/` are included in the repository. Keep local `build/` and `devel/` directories, separately downloaded datasets, and large generated outputs out of future commits; retain the shared dataset files.
 
 
 
@@ -146,6 +167,27 @@ Datasets and locally generated `build/` and `devel/` directories are excluded fr
 基于 ORB-SLAM3 的 RGB-D SLAM 项目，包含稠密点云重建、外部语义掩码输入和语义 OctoMap 保存功能。提供离线 TUM RGB-D 数据集入口及 ROS 1 RGB-D 节点。
 
 > 本说明根据当前源码整理，尚未在新的 Linux 环境中完成编译和运行验证。
+
+## 数据集获取
+
+葡萄园图像及对应标注已包含在本仓库中：
+
+- [浏览数据集](https://github.com/chriswen111/Dynamic-Semantic-SLAM/tree/main/src/orbslam3_dense_ros_rgbd/ORBSLAM3_Dense-main/datasets/labeled/images)。
+- 相对于仓库根目录的路径：`src/orbslam3_dense_ros_rgbd/ORBSLAM3_Dense-main/datasets/labeled/images`。
+- 数据内容：**2,592 张 PNG 图像及 2,592 份对应的 Labelme JSON 标注文件**。每张图像与其标注文件具有相同的文件名主体。
+
+```text
+src/orbslam3_dense_ros_rgbd/ORBSLAM3_Dense-main/datasets/labeled/images/
+├── color_image_000001.png
+├── color_image_000001.json
+├── color_image_000002.png
+├── color_image_000002.json
+└── ...
+```
+
+按照第 2 节的命令克隆仓库即可获取完整数据集。设置 `SLAM_DIR` 后，本地数据集目录为 `$SLAM_DIR/datasets/labeled/images`。
+
+该目录提供用于语义感知的 RGB 图像及标注，本身不构成完整的 TUM 格式 RGB-D 序列。运行离线 SLAM 还需要对应的深度图、时间戳文件及相机标定，具体输入要求见第 4 节。若要通过当前语义 SLAM 输入接口使用这些标注，应先将 Labelme JSON 转换为第 5 节要求的掩码格式。JSON 文件中包含 polygon 和 mask 两种形状表示；转换时应保留原始类别名称，并正确处理各文件记录的形状类型。
 
 ## 1. 环境依赖
 
@@ -175,7 +217,7 @@ test -f Vocabulary/ORBvoc.txt
 
 ## 3. 编译离线数据集程序
 
-完成依赖安装及上面的 Orbbec 处理后，可以不使用 catkin 编译：
+完成依赖安装后，可以不使用 catkin 编译：
 
 ```bash
 cd "$SLAM_DIR"
@@ -253,7 +295,7 @@ cp MyExample/rgbd_orb.yaml MyExample/my_camera.yaml
 
 ## 6. ROS 1 实时输入
 
-先补齐第 3 节说明的 catkin 配置，将主项目作为 `orbslam3_dense` 包放入有效工作空间，编译并加载该工作空间的 `devel/setup.bash`。确认能通过 `rospack find orbslam3_dense` 找到主项目。
+ROS 模式下，将主项目作为 `orbslam3_dense` 包放入有效的 catkin 工作空间，编译并加载该工作空间的 `devel/setup.bash`。确认能通过 `rospack find orbslam3_dense` 找到主项目。
 
 启动 ROS master、相机驱动或 rosbag 数据源，确保 RGB 与深度图已对齐，且相机配置与输入一致。随后运行：
 
@@ -278,7 +320,7 @@ roslaunch orbslam3_dense rgbd_ros2.launch \
 - `ORBvoc.txt` 找不到：检查词典解压位置和传入路径。
 - ROS 没有处理图像：检查话题、时间戳、同步容差，以及启用语义后掩码话题是否持续发布。
 - `Semantic mask must be 16-bit single channel`：使用 16 位单通道掩码，并保留原始标签编码。
-- CMake 或链接失败：检查依赖路径和 Orbbec SDK 专用段落。
+- CMake 或链接失败：检查依赖路径及相机所需的 SDK 配置。
 - 点云尺度异常：检查相机标定、深度缩放因子及稠密重建参数。
 
-数据集和本地生成的 `build/`、`devel/` 不纳入仓库。后续提交时，应继续排除下载数据和大体积生成文件。
+仓库已包含 `datasets/labeled/images/` 下共享的葡萄园图像及 JSON 标注。后续提交时，应保留这些共享数据，并继续排除本地生成的 `build/`、`devel/`、另行下载的数据集和大体积输出文件。
